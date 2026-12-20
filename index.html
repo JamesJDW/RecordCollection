@@ -163,6 +163,9 @@ textarea.tin{height:auto;padding:9px;margin-top:10px}
 .head .grab{margin:4px 0 0}
 .xbtn{position:absolute;right:14px;top:8px;width:34px;height:34px;border-radius:50%;background:#27272b;color:var(--ink);font-size:22px;line-height:1;display:grid;place-items:center}
 .no-search .search{display:none}
+.tl{margin-top:2px}.tr{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}.tr span{flex:0 0 34px;color:var(--dim);font-variant-numeric:tabular-nums}.tr b{flex:1;font-weight:500;min-width:0}.tr i{font-style:normal;color:var(--dim);font-size:12.5px}
+.tt{font-size:12.5px;color:var(--dim);margin:0 0 4px}.trkw{margin-bottom:8px}.trkw .trk{margin-bottom:0}
+.panel2{margin:0 16px 14px}.panel2 .crate{width:100%;margin:10px 0 0}
 .panel h4.mg{margin:14px 0 6px;color:#55555b}
 .addmood{display:flex;gap:8px;margin-top:12px}.addmood .tin{flex:1}
 </style>
@@ -203,7 +206,7 @@ textarea.tin{height:auto;padding:9px;margin-top:10px}
 <script>
 "use strict";
 /* ---------- helpers ---------- */
-const HEAD = `<div class="head"><div class="grab"></div><button class="xbtn" data-close aria-label="Close">×</button></div>`;
+const HEAD = `<div class="head"><div class="grab"></div></div>`;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store = {
@@ -393,7 +396,7 @@ async function fetchCollection(user, token, onProgress){
       const b = r.basic_information, f = (b.formats || [])[0] || {};
       out.push({
         id: b.id, iid: r.instance_id, title: b.title, artist: (b.artists || []).map(a => clean(a.name)).join(", ") || "Unknown",
-        year: b.year || 0, label: clean(((b.labels || [])[0] || {}).name),
+        year: b.year || 0, label: clean(((b.labels || [])[0] || {}).name), cat: ((b.labels || [])[0] || {}).catno || "",
         format: [f.name, ...(f.descriptions || []).slice(0,2)].filter(Boolean).join(" · "), isVinyl: f.name === "Vinyl",
         genres: b.genres || [], styles: b.styles || [], added: Date.parse(r.date_added) || 0,
         cover: b.cover_image || b.thumb || ""
@@ -539,11 +542,12 @@ function openDetail(id){
     <h3>${esc(it.title)}</h3><p class="by">${esc(it.artist)}</p>
     <p class="meta">${[it.year || "", it.label, it.format].filter(Boolean).map(esc).join(" · ")}</p>
     <div class="wrap">${it.tags.map(t => `<span class="chip tag" style="height:28px;font-size:12px">${esc(t)}</span>`).join("")}</div>
+    <div id="trackBlock">${S.feat.tracks && S.tracks[it.id] ? trackListHTML(S.tracks[it.id]) : ""}</div>
     ${S.feat.moods ? `<h4>Moods (tap to change)</h4><div class="wrap" id="moodEdit">${activeMoods().map(m => `<button class="chip${ms.includes(m) ? " on" : ""}" data-m="${esc(m)}">${esc(m)}</button>`).join("")}</div>` : ""}
     ${detailExtras(it)}
     <div class="acts"><a class="btn main" href="https://www.discogs.com/release/${it.id}" target="_blank" rel="noopener">${S.demo ? "Discogs link (demo)" : "Open on Discogs"}</a><button class="btn" id="anotherBtn">Another</button></div>`;
   $("#detailPanel").dataset.id = it.id; taps = [];
-  openSheet("#detail"); $("#detailPanel").scrollTop = 0;
+  openSheet("#detail"); $("#detailPanel").scrollTop = 0; loadTracks(it);
   requestAnimationFrame(() => requestAnimationFrame(() => $("#stage")?.classList.add("open")));
 }
 $("#detailPanel").addEventListener("click", e => {
@@ -597,12 +601,13 @@ $("#settingsPanel").addEventListener("click", async e => {
 
 /* ---------- extras: switches, BPM, sets, played, stats ---------- */
 Object.assign(S, {
-  feat: Object.assign({ moods: true, genres: true, search: true, dj: true, bpm: false, played: false, stats: false, shelf: false }, store.get("crate.feat", {})),
+  feat: Object.assign({ tracks: true, moods: true, genres: true, search: true, dj: true, bpm: false, played: false, stats: false, shelf: false }, store.get("crate.feat", {})),
   moodsOn: store.get("crate.moodsOn", DEFAULT_MOODS), custom: store.get("crate.customMoods", []),
   meta: store.get("crate.meta", {}), sets: store.get("crate.sets", []), curSet: store.get("crate.curset", null),
-  view: "browse", djGenre: new Set(), djTab: "next", deck: null, tol: 4, needOnly: true, showList: false, confirmDel: false
+  tracks: store.get("crate.tracks", {}), bpmPanel: null, expText: "", withTracks: false, impMsg: "", view: "browse", djGenre: new Set(), djTab: "next", deck: null, tol: 4, needOnly: true, showList: false, confirmDel: false
 });
 const FEATS = [
+  ["tracks","Tracklist","Track names and sides in each record's sheet"],
   ["moods","Moods","Mood chips and shelves (choose which below)"],
   ["genres","Genre chips","The row of genre and style chips"],
   ["search","Search bar","Search by artist, title or label"],
@@ -747,13 +752,74 @@ function djSets(){
   if(S.showList) h += `<textarea class="crate" readonly>${esc(crateText(set))}</textarea>`;
   return h;
 }
-function djBpms(){
-  const have = S.items.filter(i => bpmsOf(i).length).length;
+function bpmList(){
   let list = S.items.filter(inGenre);
   if(S.needOnly) list = list.filter(i => !bpmsOf(i).length);
-  list.sort((a, b) => S.needOnly ? a.artist.localeCompare(b.artist) : (primaryBpm(a) ?? 999) - (primaryBpm(b) ?? 999));
+  return list.sort((a, b) => S.needOnly ? a.artist.localeCompare(b.artist) : (primaryBpm(a) ?? 999) - (primaryBpm(b) ?? 999));
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const saveTracks = () => store.set("crate.tracks", S.tracks);
+async function fetchTracklist(id){
+  if(S.tracks[id]) return S.tracks[id];
+  if(S.demo || !S.cfg.token) return null;
+  for(let k = 0; k < 3; k++){
+    try{
+      const r = await fetch(`https://api.discogs.com/releases/${id}?token=${encodeURIComponent(S.cfg.token)}`);
+      if(r.status === 429){ await sleep(6000); continue; }
+      if(!r.ok) return null;
+      const j = await r.json();
+      const tl = (j.tracklist || []).filter(x => x.type_ !== "heading").map(x => ({ p: x.position || "", t: x.title || "", d: x.duration || "" }));
+      S.tracks[id] = tl; saveTracks(); return tl;
+    }catch(e){ return null; }
+  }
+  return null;
+}
+async function trackNames(id){
+  const had = !!S.tracks[id], tl = await fetchTracklist(id);
+  if(!had) await sleep(1100);
+  return (tl || []).map(x => `${x.p} ${x.t}${x.d ? " (" + x.d + ")" : ""}`.trim()).join("; ");
+}
+async function prepExport(){
+  const list = bpmList(), withT = !!($("#withTracks") && $("#withTracks").checked) && !S.demo && !!S.cfg.token;
+  S.withTracks = withT; const lines = []; let n = 0;
+  for(const it of list){
+    let tr = "";
+    if(withT){ n++; toast(`Fetching track names ${n} / ${list.length}`); tr = await trackNames(it.id); }
+    lines.push([it.id, it.artist, it.title, it.year || "", [it.label, it.cat].filter(Boolean).join(" "), it.styles.join(", ") || it.genres.join(", ")].join(" | ") + (tr ? " || " + tr : ""));
+  }
+  S.expText = `Crate BPM lookup list (${list.length} records)\nFormat: id | artist | title | year | label catno | styles || tracks\n\n` + lines.join("\n");
+  toast("List ready"); route();
+}
+function importBpms(txt){
+  let ok = 0, skip = 0, bad = 0; const by = {};
+  txt.split(/\n/).forEach(line => {
+    if(!line.trim()) return;
+    const m = line.match(/^\s*(\d+)\s*[,|:\t ]\s*(\d{2,3}(?:\.\d+)?)\s*(?:[,|:\t ]\s*([A-Za-z0-9 ./-]{0,12}))?\s*$/);
+    if(!m || +m[2] < 40 || +m[2] > 220){ bad++; return; }
+    (by[m[1]] = by[m[1]] || []).push({ n: (m[3] || "").trim(), bpm: +m[2], key: "" });
+  });
+  Object.entries(by).forEach(([id, tr]) => {
+    const it = itemById(id); if(!it){ bad++; return; }
+    if(bpmsOf(it).length){ skip++; return; }
+    ensureMeta(it.id).tracks = tr; ok++;
+  });
+  saveMeta();
+  return `Added BPMs to ${ok} record${ok === 1 ? "" : "s"}.` + (skip ? ` Skipped ${skip} that already had one.` : "") + (bad ? ` ${bad} line${bad === 1 ? "" : "s"} couldn't be read.` : "");
+}
+function djBpms(){
+  const have = S.items.filter(i => bpmsOf(i).length).length, list = bpmList();
   let h = `<div class="setbar"><span class="hint" style="margin:0;flex:1" id="bpcount">${have} of ${S.items.length} have a BPM</span><button class="chip${S.needOnly ? " on" : ""}" data-act="need">Missing only</button></div>`;
-  h += list.length ? list.slice(0, 300).map(it => `<div class="row2${bpmsOf(it).length ? " done" : ""}"><button class="rmain" data-id="${it.id}">${miniImg(it)}<span class="rt"><b>${esc(it.title)}</b><i>${esc(it.artist)}</i></span></button><a class="glink" href="${gsearch(it)}" target="_blank" rel="noopener" aria-label="Search for this BPM">↗</a><input class="bpin" data-id="${it.id}" type="number" inputmode="decimal" step="any" min="0" placeholder="BPM" value="${primaryBpm(it) ?? ""}"></div>`).join("") : `<p class="hint">Everything has a BPM.</p>`;
+  h += `<div class="setbar"><button class="chip${S.bpmPanel === "export" ? " on" : ""}" data-act="bpmexport">Export list</button><button class="chip${S.bpmPanel === "import" ? " on" : ""}" data-act="bpmimport">Import BPMs</button></div>`;
+  if(S.bpmPanel === "export"){
+    h += `<div class="panel2"><p class="hint" style="margin:0 0 8px">${list.length} records${S.needOnly ? " without a BPM" : ""}${S.djGenre.size ? " in " + esc([...S.djGenre].join(", ")) : ""}. Change the chips above to pick a different set.</p>`
+      + `<label class="check"><input type="checkbox" id="withTracks" ${S.withTracks ? "checked" : ""}> Include track names (about a second per record)</label>`
+      + `<button class="btn main" data-act="prep" style="width:100%">${S.expText ? "Prepare again" : "Prepare list"}</button>`
+      + (S.expText ? `<textarea class="crate" id="expBox" readonly>${esc(S.expText)}</textarea><button class="btn" data-act="copyexp" style="width:100%;margin-top:10px">Copy list</button>` : "") + `</div>`;
+  }
+  if(S.bpmPanel === "import"){
+    h += `<div class="panel2"><p class="hint" style="margin:0 0 8px">Paste lines like <b>12345, 124, A1</b>: the record id, the BPM, and the side or position if you like. Records that already have a BPM are left alone.</p><textarea class="crate" id="impBox" placeholder="12345, 124, A1"></textarea><button class="btn main" data-act="doimport" style="width:100%;margin-top:10px">Import</button>${S.impMsg ? `<p class="hint" style="margin:10px 0 0">${esc(S.impMsg)}</p>` : ""}</div>`;
+  }
+  h += list.length ? list.slice(0, 300).map(it => `<div class="row2${bpmsOf(it).length ? " done" : ""}"><button class="rmain" data-id="${it.id}">${miniImg(it)}<span class="rt"><b>${esc(it.title)}</b><i>${esc(it.artist)}</i></span></button><a class="glink" href="${gsearch(it)}" target="_blank" rel="noopener" aria-label="Search for this BPM">↗</a><input class="bpin" data-id="${it.id}" type="number" inputmode="decimal" step="any" min="0" placeholder="BPM" value="${primaryBpm(it) ?? ""}"></div>`).join("") : `<p class="hint">Nothing to show here.</p>`;
   return h;
 }
 function renderDJ(){
@@ -792,7 +858,12 @@ function extraClick(t){
     case "delset":
       if(!S.confirmDel){ S.confirmDel = true; route(); break; }
       S.sets = S.sets.filter(s => s.id !== S.curSet); S.curSet = S.sets[0] ? S.sets[0].id : null; S.confirmDel = false; S.showList = false; saveSets(); route(); break;
-    case "need": S.needOnly = !S.needOnly; route(); break;
+    case "need": S.needOnly = !S.needOnly; S.expText = ""; route(); break;
+    case "bpmexport": S.bpmPanel = S.bpmPanel === "export" ? null : "export"; route(); break;
+    case "bpmimport": S.bpmPanel = S.bpmPanel === "import" ? null : "import"; S.impMsg = ""; route(); break;
+    case "prep": t.textContent = "Working…"; prepExport(); break;
+    case "copyexp": { const bx = $("#expBox"); if(bx) bx.select(); try{ navigator.clipboard.writeText(S.expText).then(() => toast("Copied")).catch(() => toast("Select the text and copy it")); }catch(e){ toast("Select the text and copy it"); } break; }
+    case "doimport": S.impMsg = importBpms($("#impBox").value); route(); break;
     default: return false;
   }
   return true;
@@ -817,9 +888,33 @@ document.addEventListener("input", e => {
 
 /* detail sheet extras */
 let taps = [];
+function ensureTracks(it, m){
+  m.tracks = m.tracks || [];
+  if(!m.tracks.length && S.tracks[it.id] && S.tracks[it.id].length) m.tracks = S.tracks[it.id].map(x => ({ n: x.p, t: x.t, bpm: "", key: "" }));
+}
 function djBlock(it){
-  const rows = tracksOf(it).map((t, i) => `<div class="trk"><input class="tin" data-f="n:${i}" placeholder="A1" value="${esc(t.n || "")}"><input class="tin" data-f="bpm:${i}" type="number" inputmode="decimal" step="any" placeholder="BPM" value="${esc(t.bpm ?? "")}"><input class="tin" data-f="key:${i}" placeholder="Key" value="${esc(t.key || "")}"><button data-d="rmt" data-i="${i}" aria-label="Remove track">×</button></div>`).join("");
+  const tr = tracksOf(it), tl = S.tracks[it.id] || [];
+  const data = tr.length ? tr : tl.map(x => ({ n: x.p, t: x.t, bpm: "", key: "" }));
+  const rows = data.map((t, i) => `<div class="trkw">${t.t ? `<div class="tt">${esc(t.t)}</div>` : ""}<div class="trk"><input class="tin" data-f="n:${i}" placeholder="A1" value="${esc(t.n || "")}"><input class="tin" data-f="bpm:${i}" type="number" inputmode="decimal" step="any" placeholder="BPM" value="${esc(t.bpm ?? "")}"><input class="tin" data-f="key:${i}" placeholder="Key" value="${esc(t.key || "")}"><button data-d="rmt" data-i="${i}" aria-label="Remove track">×</button></div></div>`).join("");
   return rows + `<div class="djacts"><button class="chip" data-d="addt">+ Track</button><button class="chip" id="tapBtn" data-d="tap">Tap tempo</button><button class="chip" data-d="toset">+ Add to set</button><a class="chip" href="${gsearch(it)}" target="_blank" rel="noopener">Search BPM ↗</a></div>`;
+}
+function trackListHTML(tl){
+  const sides = {}; tl.forEach(x => { const m = String(x.p).match(/^([A-Za-z]+)\d/); if(m){ const k = m[1].toUpperCase(); sides[k] = (sides[k] || 0) + 1; } });
+  const sum = Object.keys(sides).length > 1 ? " · " + Object.entries(sides).map(([k, n]) => `${k}: ${n}`).join("  ") : "";
+  return `<h4>Tracks${sum}</h4><div class="tl">${tl.map(x => `<div class="tr"><span>${esc(x.p)}</span><b>${esc(x.t)}</b><i>${esc(x.d)}</i></div>`).join("")}</div>`;
+}
+async function loadTracks(it){
+  if(!S.feat.tracks) return;
+  const box = $("#trackBlock"); if(!box) return;
+  let tl = S.tracks[it.id];
+  if(!tl){
+    if(S.demo || !S.cfg.token) return;
+    box.innerHTML = `<h4>Tracks</h4><p class="meta" style="margin:0">Loading…</p>`;
+    tl = await fetchTracklist(it.id);
+  } else return;
+  if($("#detailPanel").dataset.id !== String(it.id)) return;
+  box.innerHTML = tl && tl.length ? trackListHTML(tl) : (tl ? `<h4>Tracks</h4><p class="meta" style="margin:0">No tracklist on Discogs for this one.</p>` : "");
+  if(S.feat.dj && $("#djBlock") && !tracksOf(it).length) $("#djBlock").innerHTML = djBlock(it);
 }
 function playBlock(it){
   const m = getMeta(it.id);
@@ -834,7 +929,7 @@ function detailExtras(it){
 }
 function detailAct(b, it){
   const m = ensureMeta(it.id), a = b.dataset.d;
-  m.tracks = m.tracks || [];
+  ensureTracks(it, m);
   if(a === "addt"){ m.tracks.push({ n: "", bpm: "", key: "" }); saveMeta(); $("#djBlock").innerHTML = djBlock(it); S.dirty = true; }
   else if(a === "rmt"){ m.tracks.splice(+b.dataset.i, 1); saveMeta(); $("#djBlock").innerHTML = djBlock(it); S.dirty = true; }
   else if(a === "toset"){ addToSet(it.id); }
@@ -857,7 +952,7 @@ $("#detailPanel").addEventListener("input", e => {
   const m = ensureMeta(it.id);
   if(f === "shelf") m.shelf = e.target.value;
   else {
-    const [k, i] = f.split(":"), t = (m.tracks || [])[+i]; if(!t) return;
+    ensureTracks(it, m); const [k, i] = f.split(":"), t = (m.tracks || [])[+i]; if(!t) return;
     t[k] = k === "bpm" ? (parseFloat(e.target.value) > 0 ? parseFloat(e.target.value) : "") : e.target.value;
   }
   saveMeta(); S.dirty = true;
