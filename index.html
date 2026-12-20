@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crate</title>
+<meta name="claude:search" content="A dark, phone-first browser for a vinyl record collection. Shelves of sleeves scroll sideways; picking a mood or genre turns them into a grid of covers with a coloured disc peeking out. Connects to a Discogs collection, or shows demo records. Similar to a record-collection app or Discogs viewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Crate">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAEKklEQVR4Xu3dvW0UURiF4TFyBBJCIiegA3dBBY5JKIBKKICEmGKgA3eAhKiA4ErWyvbOzDdzf8757vvEBka7r88dL9r1zevXbxbgJa94WHANcYA4EMdygOVAHMsBlgNxLAdYDsSxHGA5EMdygOVAHMsBlgNxLAdYDsSxHGA5EMdygOVAHMsBlgNxLAdYDsSxHGA5EMdygOVA3G38j+Cph/u7/Q/Kx5+/93/xWDd8BMMBoRrWKbdCHHtVDOIatVCIY0OHJp4TqaRCHO/evt96hBHz69OHZRmfCD/K6nq4vxuyW4+IQ93ARIjDw5BEiMNJ50SIw0+3GxHisNRnQojDWOsJIQ5vTfsgDnvtjhjiSKLFhBBHHtX7II5U6vZBHNlU7IM4EqrVB3HkVKUP4sBVxJHW+fEgjsxO9kEcyZ3pgzjAPcfEDo8HyzGFY30QB67K/F7ZLz++rT/z3z9/nSeNh/u76HulssWxGcSlyy+eKpSdkrzjLdSE/pyUd7y1EBoP++WomEVR/kKGZFmcl6N6Fs+NSqTdcoTeguv600qHMh5XZFp+9xx9snii84Q0XY7942G2HEPKmHZCnOIYVcbljWoOO18wtYljbBn5+tjDIw6FMibswyAOnTIy9bHnZFGPQ62MTH1sko5Ds4x5+pCOA2PpxqE8GznGY/O2QzQO/TJy9LFONA4oUIzDZTbSj4diHBAhF4fXbLiPx/o9qVwc0EEcuEorDsczxf1kWaEVB6QQB0yOFUgRWg7fG46stx1CcUANcYB7DsSxHGA5EMdygOVAHMsxtfXPciEOcKwgTmg5On8GRnXu1/+cUBxQQxzz2vxkQeKAyQ2p77Hte+UrWA6YLAe62bzhWBa95XDcZ8dr3oNjBVbHitc3otfVFnvOFMVjBTpEjxWXb0eX67y0czakl0P/cde/wpNElwON7J8N6eUQ/4046WdDPQ7ZPkzLCM2GQRyCfZiWcYDHPYfO86FzJVHR2fBYjkLhWVG4hp48lkOhD+syDsyG03KM7WPCMpbF8PfKluep24d5WGdxktOxcqnPc9bnX2nq2IFS+P3q0CcaTcjYLGr96tAzZWSIo6iYyNgsiipxnCzD8p7jRY/P6OFKFJpQY3+srNgMRTaI88txfjbyHCvJnIyjShl+r3NgU60yiCObimUQRyp1yyCOPKqXkedH2Zm1yKJwffkcRbsyiMNb0zI4Vly1zoJjxVWfMlgOM92yKG7NHp5Zdc6CODwMyYI41A3Mosj8X/a+/v77o3DxvAiGq4gDxIE4lgMsB+JYDrAciGM5wHIgrsIrpMiKYwUcK4hjOcByII7lAMuBOJYDLAfiWA6wHIhjOcByII7lAMuBOJYDLAfiWA6wHIhjOcByII7lAMuBOJYDLAfiWA6wHIhjOcByII7lAMuBOJYDLAfi/gMl+fiDyEwInAAAAABJRU5ErkJggg==">
+<style>
+:root{--bg:#0a0a0b;--panel:#151517;--line:rgba(255,255,255,.13);--ink:#f1ece1;--dim:#8d8d93;--accent:#e8603c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:calc(96px + env(safe-area-inset-bottom));overscroll-behavior-y:none}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:30}
+body.lock{overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+.top{padding:calc(env(safe-area-inset-top) + 14px) 16px 10px;display:flex;align-items:baseline;gap:10px}
+.top h1{margin:0;font-size:30px;letter-spacing:-.04em;font-weight:700}
+.top .count{color:var(--dim);font-size:13px;flex:1}
+.icon-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;align-self:center}
+.icon-btn svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.search{margin:0 16px 8px;position:relative}
+.search input{width:100%;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 14px;font:inherit;font-size:16px;outline:none}
+.search input::placeholder{color:#66666c}
+
+/* chips */
+.chips{position:sticky;top:env(safe-area-inset-top);z-index:10;background:linear-gradient(var(--bg) 82%,rgba(10,10,11,0));padding:6px 0 10px}
+.row{display:flex;gap:8px;overflow-x:auto;padding:3px 16px;scrollbar-width:none;align-items:center}
+.row::-webkit-scrollbar,.rail::-webkit-scrollbar{display:none}
+.lab{flex:none;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#5f5f66;margin-right:2px}
+.chip{flex:none;height:32px;padding:0 13px;border-radius:99px;border:1px solid var(--line);font-size:13px;white-space:nowrap;color:#d3cfc6;transition:background .15s,color .15s}
+.chip.tag{background:#161618;border-color:transparent}
+.chip.on{background:var(--ink);color:#0a0a0b;border-color:var(--ink);font-weight:600}
+
+/* shelves */
+.shelf{position:relative;margin:18px 0 8px}
+.sh-head{display:flex;align-items:baseline;justify-content:space-between;padding:0 16px 10px}
+.sh-head h2{margin:0;font-size:19px;letter-spacing:-.02em;font-weight:650}
+.sh-head button{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 6px;scroll-padding:0 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.it{flex:0 0 136px;min-width:0;scroll-snap-align:start;text-align:left}
+.it .cv{display:block;width:136px;height:136px;border-radius:3px;overflow:hidden;background:#1a1a1d;box-shadow:0 8px 18px rgba(0,0,0,.55);outline:1px solid rgba(255,255,255,.06);outline-offset:-1px}
+.it img,.sleeve img{width:100%;height:100%;object-fit:cover;display:block}
+.it b{display:block;margin-top:9px;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it i{display:block;font-style:normal;font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav{display:none;position:absolute;top:96px;width:38px;height:38px;border-radius:50%;background:rgba(20,20,22,.9);border:1px solid var(--line);z-index:3;place-items:center}
+.nav.l{left:6px}.nav.r{right:6px}
+@media (hover:hover){.nav{display:grid}}
+
+/* grid */
+.bar{display:flex;align-items:center;gap:14px;padding:4px 16px 12px;font-size:12px;color:var(--dim)}
+.bar .sp{flex:1}
+.bar button{font-size:12px;color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:1px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;padding:0 16px;animation:rise .35s ease both}
+@media (min-width:640px){.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.cell{position:relative;display:block;width:100%;aspect-ratio:1.4/1;text-align:left}
+.sleeve{position:absolute;left:0;top:0;height:100%;aspect-ratio:1;z-index:2;overflow:hidden;border-radius:2px;background:#1a1a1d;box-shadow:0 8px 18px rgba(0,0,0,.6),2px 0 6px rgba(0,0,0,.35);outline:1px solid rgba(255,255,255,.07);outline-offset:-1px}
+.disc{position:absolute;right:0;top:3%;height:94%;aspect-ratio:1;border-radius:50%;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.disc::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.11) 2px 3px),conic-gradient(from 20deg,transparent 0 8%,rgba(255,255,255,.22) 12%,transparent 18% 50%,rgba(255,255,255,.15) 58%,transparent 66%)}
+.disc::after{content:"";position:absolute;left:50%;top:50%;width:33%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#0a0a0b 0 5%,var(--lab) 6%)}
+.cell:active .sleeve{transform:translateX(-2px)}
+.more{height:1px}
+.empty{padding:60px 30px;text-align:center;color:var(--dim)}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+
+/* sheets */
+.sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.66);animation:fade .25s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.panel{position:relative;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;background:#121214;border-radius:22px 22px 0 0;border:1px solid var(--line);border-bottom:0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));animation:up .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.grab{width:38px;height:4px;border-radius:9px;background:#3a3a3f;margin:0 auto 14px}
+.stage{position:relative;width:100%;aspect-ratio:1.5/1;margin:2px 0 18px}
+.stage .sleeve{width:auto;height:100%;z-index:2}
+.stage .disc{right:auto;left:0;top:2%;height:96%;transition:left .9s cubic-bezier(.2,.8,.2,1) .15s}
+.stage.open .disc{left:34%;animation:spin 7s linear 1.1s infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.panel h3{margin:0;font-size:22px;letter-spacing:-.03em;line-height:1.15}
+.panel .by{color:var(--dim);margin:3px 0 0;font-size:15px}
+.meta{margin:10px 0 14px;color:#a9a9af;font-size:13px}
+.panel h4{margin:16px 0 8px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#66666c;font-weight:600}
+.wrap{display:flex;flex-wrap:wrap;gap:7px}
+.wrap .chip{height:30px;font-size:12.5px}
+.acts{display:flex;gap:10px;margin-top:22px}
+.btn{flex:1;height:46px;border-radius:13px;display:grid;place-items:center;font-weight:600;font-size:15px;border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.btn.main{background:var(--ink);color:#0a0a0b;border-color:var(--ink)}
+.field{display:block;margin:0 0 14px}
+.field span{display:block;font-size:12px;color:var(--dim);margin-bottom:6px}
+.field input[type=text],.field input[type=password]{width:100%;height:44px;border-radius:11px;border:1px solid var(--line);background:#0b0b0c;color:var(--ink);padding:0 12px;font-size:16px;outline:none}
+.check{display:flex;align-items:center;gap:10px;margin:2px 0 16px;color:#cfcbc2;font-size:14px}
+.check input{width:20px;height:20px;accent-color:var(--ink)}
+.note{font-size:12.5px;color:var(--dim);line-height:1.5;margin:0 0 16px}
+.note a{color:var(--ink)}
+.err{color:#ff8a70;font-size:13px;margin:0 0 12px;min-height:0}
+.banner{margin:0 16px 4px;padding:9px 12px;border-radius:10px;background:#1b1612;color:#e9b79e;font-size:12.5px}
+.load{position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:#1d1d20;border:1px solid var(--line);border-radius:99px;padding:9px 16px;font-size:13px}
+
+.cv{position:relative}
+.bdg{position:absolute;right:6px;bottom:6px;z-index:3;background:rgba(10,10,11,.82);color:var(--ink);font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;justify-content:center;gap:6px;padding:14px 16px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(rgba(10,10,11,0),rgba(10,10,11,.95) 40%)}
+#tabs button{flex:1;max-width:150px;height:40px;border-radius:99px;color:var(--dim);font-size:14px;font-weight:600;background:#19191b}
+#tabs button.on{background:var(--ink);color:#0a0a0b}
+.nobrowse .chips,.nobrowse .search,.nobrowse #banner{display:none}
+.seg{display:flex;gap:4px;margin:2px 16px 14px;padding:3px;background:#141416;border-radius:12px}
+.seg button{flex:1;height:34px;border-radius:9px;color:var(--dim);font-size:13.5px;font-weight:600}
+.seg button.on{background:#2a2a2e;color:var(--ink)}
+.deckbtn{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:0 16px 14px;padding:12px;border:1px solid var(--line);border-radius:14px;text-align:left;background:#121214}
+.deckbtn .chg{margin-left:auto;font-size:12px;color:var(--dim)}
+.mini{flex:none;width:46px;height:46px;border-radius:3px;overflow:hidden;background:#1a1a1d;display:block;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.mini img{width:100%;height:100%;object-fit:cover;display:block}
+.rt{min-width:0;flex:1;display:block}
+.rt b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt i{display:block;font-style:normal;font-size:12.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row2{display:flex;align-items:center;gap:8px;padding:6px 16px}
+.rmain{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left}
+.bp{flex:none;min-width:48px;text-align:right;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.bp small,.dl{display:block;font-size:10.5px;font-weight:600;color:var(--dim);letter-spacing:.04em}
+.dl.far{color:#ff8a70}
+.plus{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);font-size:20px;line-height:1}
+.mv{flex:none;display:flex;gap:0}
+.mv button{width:30px;height:34px;color:var(--dim);font-size:17px}
+.tols{display:flex;align-items:center;gap:8px;padding:0 16px 8px;color:var(--dim);font-size:12.5px}
+.tols .chip{height:30px;padding:0 11px}
+.hint{margin:6px 16px 12px;color:var(--dim);font-size:13.5px;line-height:1.5}
+.lnk{color:var(--ink);text-decoration:underline}
+.setbar{display:flex;align-items:center;gap:10px;padding:0 16px 10px}
+.setbar select{flex:1;height:38px;border-radius:11px;background:#141416;color:var(--ink);border:1px solid var(--line);padding:0 10px;font-size:15px}
+.setname{display:block;width:calc(100% - 32px);margin:0 16px 8px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font-size:20px;font-weight:650;letter-spacing:-.02em;padding:6px 0;outline:none}
+.setfoot{display:flex;gap:10px;padding:14px 16px}
+.crate{display:block;width:calc(100% - 32px);margin:0 16px;min-height:150px;background:#0f0f10;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:10px;font:13px/1.5 ui-monospace,Menlo,monospace}
+.glink{flex:none;width:28px;text-align:center;color:var(--dim);text-decoration:none;font-size:16px}
+.bpin{flex:none;width:76px;height:38px;border-radius:10px;border:1px solid var(--line);background:#0f0f10;color:var(--ink);text-align:center;font-size:16px;outline:none}
+.row2.done .bpin{border-color:#3d5a3a}
+.stat{margin:6px 16px 22px}.stat h2{margin:0 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#66666c;font-weight:600}
+.bar2{display:flex;align-items:center;gap:10px;height:30px;font-size:13px}
+.bar2 span{flex:0 0 108px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar2 em{flex:1;display:block}
+.bar2 i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--accent),#f0b429);min-width:3px}
+.bar2 b{flex:0 0 28px;text-align:right;font-variant-numeric:tabular-nums;color:var(--dim);font-weight:600}
+.big{display:flex;gap:10px;margin:4px 16px 20px}.big div{flex:1;background:#141416;border-radius:14px;padding:12px}.big b{display:block;font-size:26px;letter-spacing:-.03em}.big span{font-size:11.5px;color:var(--dim)}
+.trk{display:flex;gap:6px;margin-bottom:6px;align-items:center}
+.tin{height:38px;border-radius:9px;border:1px solid var(--line);background:#0b0b0c;color:var(--ink);padding:0 9px;font-size:16px;min-width:0;outline:none}
+.trk .tin:nth-child(1){width:56px}.trk .tin:nth-child(2){flex:1}.trk .tin:nth-child(3){width:64px}
+.trk button{width:30px;height:38px;color:var(--dim);font-size:18px}
+.tin.wide{width:100%}
+textarea.tin{height:auto;padding:9px;margin-top:10px}
+.djacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.djacts .chip{display:inline-flex;align-items:center;text-decoration:none;color:#d3cfc6}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Crate</h1>
+  <span class="count" id="count"></span>
+  <button class="icon-btn" id="pickBtn" aria-label="Pick one for me"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
+  <button class="icon-btn" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+</header>
+<div id="banner" class="banner" hidden></div>
+<div class="search"><input id="q" type="search" placeholder="Search artist, title, label" autocomplete="off" enterkeyhint="search"></div>
+
+<div class="chips">
+  <div class="row" id="moodRow"></div>
+  <div class="row" id="tagRow"></div>
+</div>
+
+<main id="main"></main>
+<div class="load" id="load" hidden></div>
+<nav id="tabs" hidden></nav>
+<div class="sheet" id="picker" hidden>
+  <div class="scrim" data-close></div>
+  <div class="panel" id="pickerPanel"></div>
+</div>
+
+<div class="sheet" id="detail" hidden>
+  <div class="scrim" data-close></div>
+  <div class="panel" id="detailPanel"></div>
+</div>
+<div class="sheet" id="settings" hidden>
+  <div class="scrim" data-close></div>
+  <div class="panel" id="settingsPanel"></div>
+</div>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+function hash(str){ let h = 2166136261; for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed){ let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const clean = n => String(n || "").replace(/\s\(\d+\)$/, "").replace(/\*$/, "");
+
+/* ---------- moods ----------
+   Discogs has no mood data, so these are guesses from genre/style.
+   Edit the lists freely, or override any record from its detail sheet. */
+const MOODS = {
+  "Slow Sunday":    { styles: ["folk","soft rock","easy listening","soul","bossa nova","country","singer/songwriter","acoustic","smooth jazz","cool jazz","swing","lounge","indie folk","rocksteady","downtempo","mpb","vocal"], genres: [] },
+  "Cooking":        { styles: ["soul","funk","bossa nova","samba","latin jazz","afrobeat","highlife","salsa","cumbia","zouk","mpb","reggae","soul-jazz","jazz-funk","boogie","disco","afro-cuban"], genres: ["latin","funk / soul"] },
+  "Dinner Party":   { styles: ["jazz-funk","soul-jazz","bossa nova","latin jazz","lounge","easy listening","cool jazz","hard bop","nu-disco","boogie","library music","mpb","swing","vocal"], genres: ["jazz"] },
+  "Late Night":     { styles: ["dub techno","deep house","ambient","trip hop","downtempo","nu jazz","dark ambient","minimal","leftfield","cool jazz","modal","future jazz","dub","broken beat"], genres: [] },
+  "Bright Mornings":{ styles: ["indie pop","jangle pop","bossa nova","samba","mpb","highlife","reggae","rocksteady","soft rock","pop rock","soul","folk","calypso","tropicalia","zouk","balearic","soca"], genres: ["pop","reggae"] },
+  "Groovy":         { styles: ["funk","disco","boogie","jazz-funk","afrobeat","nu-disco","soul","house","garage house","broken beat","highlife","zouk","salsa","latin jazz","funky house","afro-house"], genres: ["funk / soul"] },
+  "Cinematic":      { styles: ["soundtrack","score","library music","modern classical","neo-classical","ambient","post-rock","space ambient","dark ambient","orchestral","spiritual jazz"], genres: ["stage & screen","classical"] },
+  "Deep & Moody":   { styles: ["dub techno","deep house","dark ambient","trip hop","minimal techno","minimal","darkwave","post-punk","cold wave","downtempo","drone","modal","spiritual jazz","dub"], genres: [] },
+  "Dreamy":         { styles: ["dream pop","shoegaze","ambient","balearic","new age","psychedelic pop","chamber pop","indie folk","downtempo","space ambient","modern classical","neo-classical","fourth world","ethereal"], genres: [] }
+};
+const MOOD_NAMES = Object.keys(MOODS);
+function autoMoods(it){
+  const st = it.styles.map(s => s.toLowerCase()), ge = it.genres.map(s => s.toLowerCase());
+  let out = MOOD_NAMES.filter(m => st.some(s => MOODS[m].styles.includes(s)));
+  if(!out.length) out = MOOD_NAMES.filter(m => ge.some(g => MOODS[m].genres.includes(g)));
+  return out;
+}
+const moodsOf = it => S.overrides[it.id] ? S.overrides[it.id].filter(m => MOODS[m]) : it.auto;
+
+/* ---------- generated art (demo + missing covers) ---------- */
+const PALS = [
+  ["#15110f","#7fb8ad","#e8603c","#f2ecd9"], ["#1a1033","#a66cff","#ff7a59","#2c1f6b"],
+  ["#f08a9b","#14343a","#e8603c","#6fb7b8"], ["#0f1a12","#c4dc3b","#2f6b3f","#e9e2c8"],
+  ["#0c1c2e","#2d6aa0","#f0a074","#09121c"], ["#2a1626","#e7b3a1","#6b3a5b","#f4d8c6"],
+  ["#10201d","#e9c46a","#2a9d8f","#f4e9cd"], ["#201416","#d9534f","#f2d0a4","#4a2a2e"]
+];
+const DISCS = ["#7fb8ad","#e8603c","#a66cff","#e95b4c","#c4dc3b","#2d6aa0","#f0899a","#5fcf8d","#f0b429","#4fb3d9"];
+function art(seed, title, artist){
+  const r = rng(hash(String(seed))), p = PALS[Math.floor(r()*PALS.length)], kind = Math.floor(r()*4);
+  let g = "";
+  if(kind === 0){ g = `<circle cx="100" cy="86" r="${46+r()*16}" fill="${p[1]}"/><ellipse cx="100" cy="158" rx="${20+r()*14}" ry="${10+r()*8}" fill="${p[1]}" opacity=".55"/><rect x="0" y="118" width="200" height="3" fill="${p[0]}"/>`; }
+  else if(kind === 1){ for(let i=0;i<6;i++) g += `<circle cx="${100+(r()-.5)*30}" cy="${100+(r()-.5)*30}" r="${80-i*13}" fill="none" stroke="${i%2?p[2]:p[1]}" stroke-width="${4+r()*9}"/>`; g += `<circle cx="100" cy="100" r="9" fill="${p[3]}"/>`; }
+  else if(kind === 2){ g = `<g filter="url(#b)">`; for(let i=0;i<5;i++) g += `<ellipse cx="${r()*200}" cy="${r()*200}" rx="${30+r()*50}" ry="${30+r()*50}" fill="${[p[1],p[2],p[3]][i%3]}" opacity=".9"/>`; g += `</g>`; }
+  else { for(let i=0;i<9;i++){ const w = 6+r()*22; g += `<rect x="${r()*200}" y="0" width="${w}" height="200" fill="${[p[1],p[2],p[3]][i%3]}" opacity=".85"/>`; } g += `<circle cx="100" cy="100" r="${28+r()*18}" fill="${p[0]}"/>`; }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter></defs><rect width="200" height="200" fill="${p[0]}"/>${g}<text x="10" y="190" font-family="Helvetica,Arial,sans-serif" font-size="9" letter-spacing="2" fill="${p[3]}" opacity=".9">${esc(String(artist).toUpperCase().slice(0,26))}</text></svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+function discStyle(id){
+  const r = rng(hash("d" + id)), pick = () => DISCS[Math.floor(r()*DISCS.length)];
+  const a = pick(); let b = pick(); if(b === a) b = DISCS[(DISCS.indexOf(a)+3) % DISCS.length];
+  const k = r(); let bg, lab = b;
+  if(k < .12){ bg = "#131314"; lab = a; }
+  else if(k < .42){ bg = a; }
+  else if(k < .76){ const s = []; for(let i=0;i<16;i++) s.push(`radial-gradient(circle at ${(r()*100).toFixed(0)}% ${(r()*100).toFixed(0)}%,${b} 0 ${(1+r()*4).toFixed(1)}%,transparent ${(1.4+r()*4).toFixed(1)}%)`); bg = s.join(",") + "," + a; }
+  else { bg = `radial-gradient(circle at ${(20+r()*60).toFixed(0)}% ${(20+r()*60).toFixed(0)}%,${b},${a} 72%)`; }
+  return `background:${bg};--lab:${lab}`;
+}
+const coverOf = it => (!it.cover || /spacer\.gif/.test(it.cover)) ? art(it.id, it.title, it.artist) : it.cover;
+
+/* ---------- demo data (invented records) ---------- */
+const DEMO_RAW = [
+ ["Slow Tide","Marren Hale",2019,"Tidewater",["Electronic"],["Ambient","Drone"]],
+ ["Paper Lanterns","The Quiet Hours",2017,"Hollow Pine",["Folk, World, & Country"],["Folk","Acoustic"]],
+ ["Basement Sun","Oko Mensah Collective",1976,"Palm Wax",["Funk / Soul","Jazz"],["Afrobeat","Jazz-Funk"]],
+ ["Night Bus to Nowhere","Cassia Vane",2021,"Low Orbit",["Electronic"],["Dub Techno","Deep House"]],
+ ["Glass Cathedral","Ilse Brandt",2014,"Klang",["Classical"],["Modern Classical","Neo-Classical"]],
+ ["Tin Roof","The Velvet Crows",1994,"Brick Lane",["Rock"],["Indie Rock","Garage Rock"]],
+ ["Slow Burn Sundays","Dolores Mae",1971,"Southern Cross",["Funk / Soul"],["Soul"]],
+ ["Wet Concrete","Pylon Hymn",2018,"Static Bloom",["Rock"],["Post-Punk","Noise Rock"]],
+ ["Terrazza","Lucio Ferrante Quintet",1968,"Dischi Blu",["Jazz","Latin"],["Bossa Nova","Latin Jazz"]],
+ ["Kitchen Floor Disco","Nina & The Metronomes",2022,"Fizz",["Electronic","Funk / Soul"],["Disco","Nu-Disco"]],
+ ["Salt Flats","Aurelio Quint",2020,"Tidewater",["Electronic"],["Ambient","Space Ambient"]],
+ ["Heavy Weather","Granite Choir",2016,"Anvil",["Rock"],["Doom Metal","Stoner Rock"]],
+ ["Mango Season","Kofi Adjei & The Sunbirds",1979,"Palm Wax",["Reggae","Funk / Soul"],["Highlife","Reggae"]],
+ ["Moth Light","Wren Alder",2023,"Hollow Pine",["Folk, World, & Country"],["Indie Folk","Singer/Songwriter"]],
+ ["Blue Room Sessions","Tomas Reyes Trio",1962,"Meridian",["Jazz"],["Hard Bop","Cool Jazz"]],
+ ["Circuit Garden","Halcyon Unit",1999,"Static Bloom",["Electronic"],["IDM","Experimental"]],
+ ["Hot Plate","Big Dee & The Tarmac",2015,"Fizz",["Electronic"],["House","Garage House"]],
+ ["Hush","Soft Machinery",2012,"Low Orbit",["Electronic","Rock"],["Shoegaze","Dream Pop"]],
+ ["Long Division","Ada Okonkwo",2020,"Klang",["Jazz"],["Nu Jazz","Future Jazz"]],
+ ["Seaside Radio","The Coral Fix",2008,"Brick Lane",["Pop","Rock"],["Indie Pop","Jangle Pop"]],
+ ["Tape Hiss Lullabies","Fenn Marlowe",2016,"Tidewater",["Electronic"],["Tape Music","Experimental"]],
+ ["Afterhours at the Conservatory","Ilse Brandt",2018,"Klang",["Classical"],["Modern Classical","Piano"]],
+ ["Riddim Sketches","Selah Dub System",1983,"Palm Wax",["Reggae"],["Dub","Roots Reggae"]],
+ ["Loud Neighbours","The Velvet Crows",1996,"Brick Lane",["Rock"],["Grunge","Alternative Rock"]],
+ ["Velvet Hour","Dolores Mae",1973,"Southern Cross",["Funk / Soul"],["Soul","Boogie"]],
+ ["Pale Machines","Cassia Vane",2019,"Low Orbit",["Electronic"],["Dark Ambient","Minimal"]],
+ ["Cumbia Para Dormir","Orquesta Lagunar",1974,"Dischi Blu",["Latin"],["Cumbia","Salsa"]],
+ ["Second Wind","Wren Alder",2019,"Hollow Pine",["Folk, World, & Country","Rock"],["Folk Rock","Soft Rock"]],
+ ["Breakbeat Pilgrim","Voss & Harlan",1997,"Anvil",["Electronic"],["Breakbeat","Jungle"]]
+];
+const DEMO = DEMO_RAW.map((d, i) => ({ id: 9000 + i, title: d[0], artist: d[1], year: d[2], label: d[3], format: "Vinyl · LP", genres: d[4], styles: d[5], added: Date.now() - i * 86400000 * 3, cover: "" }));
+
+/* ---------- state ---------- */
+const S = {
+  items: [], demo: false, cfg: Object.assign({ user: "", token: "", vinylOnly: true }, store.get("crate.cfg", {})),
+  moodSel: new Set(), tagSel: new Set(), q: "", sort: "added", overrides: store.get("crate.moods", {}),
+  limit: 96, pool: null, tags: [], all: false
+};
+const SORTS = [["added","Newest added"],["artist","Artist A–Z"],["year","Year"]];
+
+function prep(list){
+  if(S.demo) seedDemo();
+  S.items = list.map(it => { it.tags = [...it.genres, ...it.styles]; it.auto = autoMoods(it); return it; });
+  const c = {}; S.items.forEach(it => it.tags.forEach(t => c[t] = (c[t]||0) + 1));
+  S.tags = Object.entries(c).sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0])).slice(0, 26).map(e => e[0]);
+}
+
+/* ---------- Discogs ---------- */
+async function fetchCollection(user, token, onProgress){
+  const out = []; let page = 1, pages = 1, tries = 0;
+  while(page <= pages){
+    const url = `https://api.discogs.com/users/${encodeURIComponent(user)}/collection/folders/0/releases?per_page=100&page=${page}&sort=added&sort_order=desc&token=${encodeURIComponent(token)}`;
+    let res;
+    try{ res = await fetch(url); }catch(e){ throw new Error("Couldn't reach Discogs. Check your connection."); }
+    if(res.status === 429 && tries++ < 4){ onProgress && onProgress("Discogs asked us to slow down…"); await new Promise(r => setTimeout(r, 6000)); continue; }
+    if(res.status === 401) throw new Error("Discogs didn't accept that token.");
+    if(res.status === 403) throw new Error("That collection is private. Use a token from the same account.");
+    if(res.status === 404) throw new Error("No Discogs user with that name.");
+    if(!res.ok) throw new Error("Discogs error " + res.status);
+    tries = 0;
+    const j = await res.json(); pages = j.pagination.pages || 1;
+    for(const r of j.releases){
+      const b = r.basic_information, f = (b.formats || [])[0] || {};
+      out.push({
+        id: b.id, iid: r.instance_id, title: b.title, artist: (b.artists || []).map(a => clean(a.name)).join(", ") || "Unknown",
+        year: b.year || 0, label: clean(((b.labels || [])[0] || {}).name),
+        format: [f.name, ...(f.descriptions || []).slice(0,2)].filter(Boolean).join(" · "), isVinyl: f.name === "Vinyl",
+        genres: b.genres || [], styles: b.styles || [], added: Date.parse(r.date_added) || 0,
+        cover: b.cover_image || b.thumb || ""
+      });
+    }
+    onProgress && onProgress(`Loading your collection… ${out.length}${j.pagination.items ? " / " + j.pagination.items : ""}`);
+    page++;
+  }
+  return out;
+}
+function applyFormat(list){ return S.cfg.vinylOnly && list.some(i => i.isVinyl) ? list.filter(i => i.isVinyl) : list; }
+
+async function connect(user, token, silent){
+  const load = $("#load");
+  const prog = m => { if(!silent){ load.hidden = false; load.textContent = m; } };
+  try{
+    const raw = await fetchCollection(user, token, prog);
+    store.set("crate.cache", { ts: Date.now(), user, raw });
+    S.demo = false; S.rawList = raw; prep(applyFormat(raw)); route(); return true;
+  }catch(e){ if(!silent) showError(e.message); return false; }
+  finally{ load.hidden = true; }
+}
+let errBox = "";
+function showError(m){ errBox = m; const e = $("#settingsErr"); if(e){ e.textContent = m; } else alert(m); }
+
+/* ---------- filtering + rendering ---------- */
+function filtered(){
+  let l = S.items;
+  if(S.moodSel.size) l = l.filter(i => moodsOf(i).some(m => S.moodSel.has(m)));
+  if(S.tagSel.size) l = l.filter(i => i.tags.some(t => S.tagSel.has(t)));
+  if(S.q){ const q = S.q.toLowerCase(); l = l.filter(i => (i.artist + " " + i.title + " " + i.label).toLowerCase().includes(q)); }
+  l = l.slice();
+  if(S.sort === "artist") l.sort((a,b) => a.artist.localeCompare(b.artist) || a.year - b.year);
+  else if(S.sort === "year") l.sort((a,b) => a.year - b.year);
+  else if(S.sort === "played") l.sort((a,b) => (getMeta(a.id).played || 0) - (getMeta(b.id).played || 0));
+  else l.sort((a,b) => b.added - a.added);
+  return l;
+}
+const isFiltered = () => S.moodSel.size || S.tagSel.size || S.q || S.all;
+
+function drawChips(){
+  $("#moodRow").innerHTML = `<span class="lab">Mood</span>` + MOOD_NAMES.map(m => `<button class="chip${S.moodSel.has(m) ? " on" : ""}" data-mood="${esc(m)}">${esc(m)}</button>`).join("");
+  $("#tagRow").innerHTML = `<span class="lab">Genre</span>` + S.tags.map(t => `<button class="chip tag${S.tagSel.has(t) ? " on" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("");
+}
+const itemHTML = it => `<button class="it" data-id="${it.id}"><span class="cv"><img loading="lazy" decoding="async" src="${esc(coverOf(it))}" alt="" data-fb="${it.id}">${badge(it)}</span><b>${esc(it.title)}</b><i>${esc(it.artist)}</i></button>`;
+function shelf(title, list, viewAll){
+  if(list.length < 2) return "";
+  return `<section class="shelf"><div class="sh-head"><h2>${esc(title)}</h2><button data-viewall="${esc(viewAll)}">View all ›</button></div>
+    <button class="nav l" aria-label="Previous" data-nav="-1">‹</button><button class="nav r" aria-label="Next" data-nav="1">›</button>
+    <div class="rail" tabindex="0">${list.slice(0, 24).map(itemHTML).join("")}</div></section>`;
+}
+const cellHTML = it => `<button class="cell" data-id="${it.id}" aria-label="${esc(it.title)} by ${esc(it.artist)}"><span class="disc" style="${discStyle(it.id)}"></span><span class="sleeve"><img loading="lazy" decoding="async" src="${esc(coverOf(it))}" alt="" data-fb="${it.id}">${badge(it)}</span></button>`;
+
+function routeBrowse(){
+  drawChips();
+  $("#count").textContent = S.items.length ? `${S.items.length} records` : "";
+  $("#banner").hidden = !S.demo;
+  if(S.demo) $("#banner").textContent = "Demo records. Open Settings to connect your Discogs collection.";
+  const main = $("#main");
+  if(!S.items.length){ main.innerHTML = `<div class="empty"><b>No records yet</b>Open Settings and connect Discogs, or try the demo.</div>`; return; }
+  if(!isFiltered()){
+    const by = {}; MOOD_NAMES.forEach(m => by[m] = S.items.filter(i => moodsOf(i).includes(m)));
+    const g = {}; S.items.forEach(i => i.genres.forEach(x => (g[x] = g[x] || []).push(i)));
+    const topG = Object.entries(g).sort((a,b) => b[1].length - a[1].length).slice(0, 3);
+    main.innerHTML = shelf("Recently added", S.items.slice().sort((a,b) => b.added - a.added), "all")
+      + MOOD_NAMES.map(m => shelf(m, by[m], "mood:" + m)).join("")
+      + topG.map(([n, l]) => shelf(n, l, "tag:" + n)).join("")
+      + (S.feat.played ? shelf("Not played in a while", S.items.slice().sort((a,b) => (getMeta(a.id).played || 0) - (getMeta(b.id).played || 0)), "played") : "");
+  } else {
+    const list = filtered(); S.pool = list; S.limit = 96;
+    const parts = [...S.moodSel, ...S.tagSel]; if(S.q) parts.push(`"${S.q}"`); if(!parts.length) parts.push("everything");
+    main.innerHTML = `<div class="bar"><span>${list.length} ${list.length === 1 ? "record" : "records"} · ${esc(parts.join(" + "))}</span><span class="sp"></span><button id="sortBtn">${(sortList().find(s => s[0] === S.sort) || SORTS[0])[1]}</button><button id="clearBtn">Clear</button></div>`
+      + (list.length ? `<div class="grid" id="grid">${list.slice(0, S.limit).map(cellHTML).join("")}</div><div class="more" id="more"></div>` : `<div class="empty"><b>Nothing here</b>Try fewer filters.</div>`);
+    watchMore(list);
+  }
+}
+let io;
+function watchMore(list){
+  if(io) io.disconnect();
+  const m = $("#more"); if(!m) return;
+  io = new IntersectionObserver(es => {
+    if(es[0].isIntersecting && S.limit < list.length){
+      const g = $("#grid"), from = S.limit; S.limit += 96;
+      g.insertAdjacentHTML("beforeend", list.slice(from, S.limit).map(cellHTML).join(""));
+    }
+  }, { rootMargin: "600px" });
+  io.observe(m);
+}
+
+/* ---------- events ---------- */
+document.addEventListener("error", e => {
+  const t = e.target; if(t.tagName === "IMG" && t.dataset.fb && !t.dataset.done){
+    t.dataset.done = 1; const it = S.items.find(i => String(i.id) === t.dataset.fb); if(it) t.src = art(it.id, it.title, it.artist);
+  }
+}, true);
+
+function toggle(set, v){ S.all = false; set.has(v) ? set.delete(v) : set.add(v); }
+function applyView(arg){
+  S.moodSel.clear(); S.tagSel.clear(); S.q = ""; $("#q").value = "";
+  if(arg.startsWith("mood:")) S.moodSel.add(arg.slice(5)); else if(arg.startsWith("tag:")) S.tagSel.add(arg.slice(4));
+  route(); scrollTo({ top: 0 });
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("button, a, [data-close]"); if(!t) return;
+  if(extraClick(t)) return;
+  if(t.dataset.mood){ toggle(S.moodSel, t.dataset.mood); route(); }
+  else if(t.dataset.tag){ toggle(S.tagSel, t.dataset.tag); route(); }
+  else if(t.dataset.viewall){ const v = t.dataset.viewall; S.all = v === "all" || v === "played"; S.sort = v === "played" ? "played" : "added"; applyView(S.all ? "" : v); }
+  else if(t.dataset.nav){ const r = t.parentElement.querySelector(".rail"); r.scrollBy({ left: t.dataset.nav * r.clientWidth * .8, behavior: "smooth" }); }
+  else if(t.dataset.id){ S.pool = S.pool || S.items; openDetail(t.dataset.id); }
+  else if(t.id === "sortBtn"){ const sl = sortList(), i = Math.max(0, sl.findIndex(s => s[0] === S.sort)); S.sort = sl[(i+1) % sl.length][0]; route(); }
+  else if(t.id === "clearBtn"){ S.all = false; S.moodSel.clear(); S.tagSel.clear(); S.q = ""; $("#q").value = ""; route(); scrollTo({ top: 0 }); }
+  else if(t.id === "pickBtn"){ pickRandom(isFiltered() ? filtered() : S.items); }
+  else if(t.id === "setBtn"){ openSettings(); }
+  else if(t.dataset.close !== undefined){ closeSheets(); }
+});
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape") closeSheets();
+  if((e.key === "ArrowRight" || e.key === "ArrowLeft") && document.activeElement.classList?.contains("rail")){
+    const r = document.activeElement; r.scrollBy({ left: (e.key === "ArrowRight" ? 1 : -1) * r.clientWidth * .8, behavior: "smooth" });
+  }
+});
+let qt; $("#q").addEventListener("input", e => { clearTimeout(qt); qt = setTimeout(() => { S.q = e.target.value.trim(); route(); }, 160); });
+
+/* ---------- detail sheet ---------- */
+function openSheet(id){ $(id).hidden = false; document.body.classList.add("lock"); }
+function closeSheets(){
+  ["#detail","#settings","#picker"].forEach(s => $(s).hidden = true); document.body.classList.remove("lock");
+  if(S.dirty){ S.dirty = false; route(); }
+}
+function openDetail(id){
+  const it = S.items.find(i => String(i.id) === String(id)); if(!it) return;
+  const ms = moodsOf(it);
+  $("#detailPanel").innerHTML = `<div class="grab"></div>
+    <div class="stage" id="stage"><span class="disc" style="${discStyle(it.id)}"></span><span class="sleeve"><img src="${esc(coverOf(it))}" alt="" data-fb="${it.id}"></span></div>
+    <h3>${esc(it.title)}</h3><p class="by">${esc(it.artist)}</p>
+    <p class="meta">${[it.year || "", it.label, it.format].filter(Boolean).map(esc).join(" · ")}</p>
+    <div class="wrap">${it.tags.map(t => `<span class="chip tag" style="height:28px;font-size:12px">${esc(t)}</span>`).join("")}</div>
+    <h4>Moods (tap to change)</h4>
+    <div class="wrap" id="moodEdit">${MOOD_NAMES.map(m => `<button class="chip${ms.includes(m) ? " on" : ""}" data-m="${esc(m)}">${esc(m)}</button>`).join("")}</div>
+    ${detailExtras(it)}
+    <div class="acts"><a class="btn main" href="https://www.discogs.com/release/${it.id}" target="_blank" rel="noopener">${S.demo ? "Discogs link (demo)" : "Open on Discogs"}</a><button class="btn" id="anotherBtn">Another</button></div>`;
+  $("#detailPanel").dataset.id = it.id; taps = [];
+  openSheet("#detail"); $("#detailPanel").scrollTop = 0;
+  requestAnimationFrame(() => requestAnimationFrame(() => $("#stage")?.classList.add("open")));
+}
+$("#detailPanel").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  const it = S.items.find(i => String(i.id) === $("#detailPanel").dataset.id);
+  if(b.dataset.m){
+    const cur = new Set(moodsOf(it)); cur.has(b.dataset.m) ? cur.delete(b.dataset.m) : cur.add(b.dataset.m);
+    S.overrides[it.id] = MOOD_NAMES.filter(m => cur.has(m)); store.set("crate.moods", S.overrides);
+    b.classList.toggle("on"); S.dirty = true;
+  } else if(b.id === "anotherBtn"){ pickRandom(S.pool && S.pool.length > 1 ? S.pool : S.items, it.id); }
+  else if(b.dataset.d){ detailAct(b, it); }
+});
+function pickRandom(list, not){
+  const l = list.filter(i => String(i.id) !== String(not)); if(!l.length) return;
+  S.pool = list; openDetail(l[Math.floor(Math.random() * l.length)].id);
+}
+
+/* ---------- settings ---------- */
+function openSettings(){
+  const c = S.cfg;
+  $("#settingsPanel").innerHTML = `<div class="grab"></div>
+    <h3 style="margin-bottom:14px">Connect Discogs</h3>
+    <label class="field"><span>Discogs username</span><input type="text" id="fUser" value="${esc(c.user)}" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label class="field"><span>Personal access token</span><input type="password" id="fToken" value="${esc(c.token)}" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label class="check"><input type="checkbox" id="fVinyl" ${c.vinylOnly ? "checked" : ""}> Vinyl only (hide CDs and tapes)</label>
+    <p class="note">Make a token at discogs.com → Settings → Developers → Generate new token. It's stored only in this browser and sent only to Discogs.</p>
+    <p class="err" id="settingsErr">${esc(errBox)}</p>
+    <div class="acts"><button class="btn main" id="connectBtn">${S.demo ? "Connect" : "Save & refresh"}</button><button class="btn" id="demoBtn">Demo</button></div>
+    ${featHTML()}
+    <p class="note" style="margin-top:18px">Moods are guessed from genre and style. Change any record's moods from its sheet; <button id="resetMoods" style="text-decoration:underline;color:var(--ink)">reset my mood edits</button>.</p>
+    <h4>Backup</h4><p class="note">Moods, BPMs, sets and plays live only in this browser. Copy a backup now and then.</p>
+    <button class="btn" id="backupBtn" style="width:100%">Copy backup</button>
+    <textarea class="tin wide" id="restoreBox" rows="3" placeholder="Paste a backup here to restore"></textarea>
+    <button class="btn" id="restoreBtn" style="width:100%;margin-top:10px">Restore from pasted backup</button>`;
+  errBox = ""; openSheet("#settings");
+}
+$("#settingsPanel").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.id === "connectBtn"){
+    const user = $("#fUser").value.trim(), token = $("#fToken").value.trim();
+    S.cfg = { user, token, vinylOnly: $("#fVinyl").checked }; store.set("crate.cfg", S.cfg);
+    if(!user || !token){ showError("Enter both a username and a token."); return; }
+    b.textContent = "Loading…";
+    const ok = await connect(user, token);
+    if(ok) closeSheets(); else b.textContent = "Try again";
+  } else if(b.id === "demoBtn"){ S.demo = true; prep(DEMO); closeSheets(); route(); }
+  else if(b.id === "resetMoods"){ S.overrides = {}; store.del("crate.moods"); S.dirty = true; b.textContent = "done"; }
+  else if(b.id === "backupBtn"){ const j = backupJSON(); try{ await navigator.clipboard.writeText(j); b.textContent = "Copied"; }catch(err){ $("#restoreBox").value = j; b.textContent = "Select the text below and copy it"; } }
+  else if(b.id === "restoreBtn"){ try{ restoreJSON($("#restoreBox").value); b.textContent = "Restored"; }catch(err){ b.textContent = "That didn't look like a backup"; } }
+});
+
+/* ---------- extras: switches, BPM, sets, played, stats ---------- */
+Object.assign(S, {
+  feat: Object.assign({ dj: true, bpm: false, played: false, stats: false, shelf: false }, store.get("crate.feat", {})),
+  meta: store.get("crate.meta", {}), sets: store.get("crate.sets", []), curSet: store.get("crate.curset", null),
+  view: "browse", djGenre: new Set(), djTab: "next", deck: null, tol: 4, needOnly: true, showList: false, confirmDel: false
+});
+const FEATS = [
+  ["dj","DJ tab","BPMs, set builder and what mixes next"],
+  ["bpm","BPM on covers","A small badge on each sleeve"],
+  ["played","Played tracking","Mark records played, spot ones you've neglected"],
+  ["stats","Stats page","Decades, genres and moods"],
+  ["shelf","Shelf location","A box or shelf note in each record's sheet"]
+];
+const sortList = () => S.feat.played ? [...SORTS, ["played","Longest unplayed"]] : SORTS;
+const saveMeta = () => store.set("crate.meta", S.meta);
+const saveSets = () => { store.set("crate.sets", S.sets); store.set("crate.curset", S.curSet); };
+const saveFeat = () => store.set("crate.feat", S.feat);
+const getMeta = id => S.meta[id] || {};
+const ensureMeta = id => S.meta[id] || (S.meta[id] = {});
+const tracksOf = it => getMeta(it.id).tracks || [];
+const bpmsOf = it => tracksOf(it).map(t => +t.bpm).filter(b => b > 0);
+const primaryBpm = it => { const b = bpmsOf(it); return b.length ? b[0] : null; };
+function bpmText(it){ const b = bpmsOf(it); if(!b.length) return ""; const lo = Math.min(...b), hi = Math.max(...b); return lo === hi ? String(lo) : lo + "–" + hi; }
+const badge = it => S.feat.bpm && bpmText(it) ? `<span class="bdg">${bpmText(it)}</span>` : "";
+const fmtDate = ts => ts ? new Date(ts).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
+const itemById = id => S.items.find(i => String(i.id) === String(id));
+const curSetObj = () => S.sets.find(s => s.id === S.curSet);
+function toast(m){ const l = $("#load"); l.hidden = false; l.textContent = m; clearTimeout(toast.t); toast.t = setTimeout(() => l.hidden = true, 1700); }
+
+const DEMO_BPM = [70,96,112,122,60,138,88,150,100,120,66,70,104,92,120,140,124,100,110,128,75,62,70,158,110,118,96,105,170];
+const DEMO_EXTRA = { 3: 124, 9: 118, 16: 126 };
+function seedDemo(){
+  DEMO.forEach((d, i) => { if(S.meta[d.id]) return; const tr = [{ n: "A1", bpm: DEMO_BPM[i], key: "" }]; if(DEMO_EXTRA[i]) tr.push({ n: "B1", bpm: DEMO_EXTRA[i], key: "" }); S.meta[d.id] = { tracks: tr }; });
+}
+
+/* views */
+function views(){ const v = [["browse","Browse"]]; if(S.feat.dj) v.push(["dj","DJ"]); if(S.feat.stats) v.push(["stats","Stats"]); return v; }
+function drawTabs(){
+  const v = views(); if(!v.some(x => x[0] === S.view)) S.view = "browse";
+  const nav = $("#tabs"); nav.hidden = v.length < 2;
+  nav.innerHTML = v.map(([k, l]) => `<button data-view="${k}" class="${S.view === k ? "on" : ""}">${l}</button>`).join("");
+  document.body.classList.toggle("nobrowse", S.view !== "browse");
+}
+function route(){
+  drawTabs();
+  if(S.view === "browse") return routeBrowse();
+  $("#count").textContent = S.items.length ? `${S.items.length} records` : "";
+  if(!S.items.length){ $("#main").innerHTML = `<div class="empty"><b>No records yet</b>Connect Discogs in Settings first.</div>`; return; }
+  S.view === "dj" ? renderDJ() : renderStats();
+}
+
+/* shared rows */
+const miniImg = it => `<span class="mini"><img loading="lazy" decoding="async" src="${esc(coverOf(it))}" alt="" data-fb="${it.id}"></span>`;
+const row = (it, sub, right) => `<div class="row2"><button class="rmain" data-id="${it.id}">${miniImg(it)}<span class="rt"><b>${esc(it.title)}</b><i>${esc(sub)}</i></span></button>${right || ""}</div>`;
+const gsearch = it => "https://www.google.com/search?q=" + encodeURIComponent(it.artist + " " + it.title + " bpm");
+
+/* DJ */
+const PARENTS = {
+  "House": { s: ["house","deep house","tech house","acid house","garage house","afro-house","progressive house","chicago house","funky house","italo house","electro house","tribal house","soulful house","jackin house"] },
+  "Garage": { s: ["uk garage","speed garage","2-step","garage house","future garage"] },
+  "Italo": { s: ["italo-disco","italo house","hi-nrg","euro-disco","eurodance"] },
+  "Disco": { s: ["disco","nu-disco","boogie","post-disco","space disco"] },
+  "Techno": { s: ["techno","minimal techno","dub techno","detroit techno","acid techno","hard techno"] },
+  "Breaks": { s: ["breakbeat","drum n bass","jungle","broken beat","big beat","breaks"] },
+  "Funk & Soul": { s: ["funk","soul","jazz-funk","rhythm & blues","northern soul","psychedelic soul"], g: ["funk / soul"] },
+  "Jazz": { g: ["jazz"] },
+  "Latin & Afro": { s: ["afrobeat","highlife","latin","salsa","cumbia","samba","bossa nova","zouk","mpb","afro-cuban","tropicalia","calypso","soca","afro-house"], g: ["latin"] },
+  "Reggae & Dub": { s: ["reggae","dub","roots reggae","dancehall","rocksteady","ska"], g: ["reggae"] },
+  "Hip Hop": { g: ["hip hop"] },
+  "Ambient & Downtempo": { s: ["ambient","downtempo","trip hop","idm","experimental","new age","drone"] },
+  "Electro": { s: ["electro","electroclash"] },
+  "Rock & Indie": { g: ["rock"] },
+  "Pop": { g: ["pop"] },
+  "Folk & World": { g: ["folk, world, & country"] },
+  "Classical": { g: ["classical"] }
+};
+function parentsOf(it){
+  if(it._p) return it._p;
+  const st = it.styles.map(x => x.toLowerCase()), ge = it.genres.map(x => x.toLowerCase());
+  const out = Object.keys(PARENTS).filter(k => { const P = PARENTS[k]; return (P.s || []).some(x => st.includes(x)) || (P.g || []).some(x => ge.includes(x)); });
+  return it._p = out.length ? out : ["Other"];
+}
+const inGenre = it => !S.djGenre.size || parentsOf(it).some(p => S.djGenre.has(p));
+function djChips(){
+  const c = {}; S.items.forEach(it => parentsOf(it).forEach(p => c[p] = (c[p] || 0) + 1));
+  const names = Object.entries(c).sort((a, b) => b[1] - a[1]).map(e => e[0]);
+  return `<div class="row" style="margin-bottom:10px">${names.map(n => `<button class="chip${S.djGenre.has(n) ? " on" : ""}" data-dg="${esc(n)}">${esc(n)}</button>`).join("")}</div>`;
+}
+function matchesFor(deck, tol){
+  const base = bpmsOf(deck), out = [];
+  for(const it of S.items){
+    if(it.id === deck.id) continue;
+    const bs = bpmsOf(it); if(!bs.length) continue;
+    let best = null;
+    for(const a of base) for(const b of bs) for(const [m, tag] of [[1,""],[2,"×2"],[.5,"÷2"]]){
+      const d = Math.abs(a - b * m); if(best === null || d < best.d) best = { d, tag };
+    }
+    if(best.d <= tol) out.push({ it, d: best.d, tag: best.tag });
+  }
+  return out.sort((x, y) => x.d - y.d || (x.tag ? 1 : 0) - (y.tag ? 1 : 0));
+}
+function djNext(){
+  const deck = itemById(S.deck);
+  let h = `<button class="deckbtn" data-act="pickdeck">` + (deck
+    ? `${miniImg(deck)}<span class="rt"><b>${esc(deck.title)}</b><i>${esc(deck.artist)}${bpmText(deck) ? " · " + bpmText(deck) + " BPM" : ""}</i></span><span class="chg">Change</span>`
+    : `<span class="rt"><b>What's on the deck?</b><i>Pick a record to see what mixes with it</i></span><span class="chg">Choose</span>`) + `</button>`;
+  if(!deck){
+    if(!S.djGenre.size) return h + `<p class="hint">Or pick a genre above to see where you could start.</p>`;
+    const l = S.items.filter(inGenre).sort((a, b) => (primaryBpm(a) ?? 999) - (primaryBpm(b) ?? 999));
+    return h + `<p class="hint" style="margin-bottom:6px">${l.length} records, lowest BPM first</p>` + l.map(it => row(it, it.artist, `<span class="bp">${bpmText(it) || "–"}</span><button class="plus" data-act="pick" data-pid="${it.id}" aria-label="Put on deck">▶</button><button class="plus" data-act="add" data-pid="${it.id}" aria-label="Add to set">+</button>`)).join("");
+  }
+  if(!bpmsOf(deck).length) return h + `<p class="hint">No BPM saved for this one yet. <button class="lnk" data-id="${deck.id}">Add it</button>, or use the BPMs tab.</p>`;
+  h += `<div class="tols"><span>Within</span>${[2,4,7,10].map(n => `<button class="chip${S.tol === n ? " on" : ""}" data-tol="${n}">±${n}</button>`).join("")}<span>BPM</span></div>`;
+  const ms = matchesFor(deck, S.tol).filter(m => inGenre(m.it));
+  h += ms.length ? ms.map(m => row(m.it, m.it.artist, `<span class="bp">${bpmText(m.it)}${m.tag ? `<small>${m.tag}</small>` : ""}</span><button class="plus" data-act="add" data-pid="${m.it.id}" aria-label="Add to set">+</button>`)).join("")
+    : `<p class="hint">Nothing within ±${S.tol} BPM, including half and double time. Try a wider range.</p>`;
+  return h;
+}
+function addToSet(id){
+  let s = curSetObj() || newSet();
+  if(s.ids.some(x => String(x) === String(id))){ toast("Already in " + (s.name || "set")); return; }
+  s.ids.push(Number(id)); saveSets(); toast("Added to " + (s.name || "set"));
+}
+function newSet(){ const s = { id: "s" + Date.now(), name: `Set ${S.sets.length + 1}`, ids: [] }; S.sets.push(s); S.curSet = s.id; saveSets(); return s; }
+function crateText(set){
+  return set.ids.map(itemById).filter(Boolean).map((it, i) => {
+    const b = bpmText(it), sh = S.feat.shelf ? getMeta(it.id).shelf : "";
+    return `${i + 1}. ${it.artist} – ${it.title}${b ? " (" + b + " BPM)" : ""}${sh ? " [" + sh + "]" : ""}`;
+  }).join("\n");
+}
+function djSets(){
+  const set = curSetObj();
+  let h = `<div class="setbar">${S.sets.length ? `<select id="setSel">${S.sets.map(s => `<option value="${s.id}"${s.id === S.curSet ? " selected" : ""}>${esc(s.name || "Untitled")}</option>`).join("")}</select>` : `<span class="hint" style="margin:0;flex:1">No sets yet</span>`}<button class="chip" data-act="newset">+ New set</button></div>`;
+  if(!set) return h + `<p class="hint">Make a set, then add records with + from the Next tab or from any record's sheet.</p>`;
+  h += `<input class="setname" id="setName" value="${esc(set.name)}" placeholder="Set name">`;
+  const entries = set.ids.map((id, i) => [itemById(id), i]).filter(e => e[0]);
+  let prev = null;
+  h += entries.length ? entries.map(([it, i], n) => {
+    const b = primaryBpm(it); let dl = "";
+    if(prev !== null && b !== null){ const d = Math.round((b - prev) * 10) / 10; dl = `<small class="dl${Math.abs(d) > 8 ? " far" : ""}">${d > 0 ? "+" : ""}${d}</small>`; }
+    if(b !== null) prev = b;
+    return row(it, `${n + 1}. ${it.artist}`, `<span class="bp">${b !== null ? b : "–"}${dl}</span><span class="mv"><button data-act="up" data-i="${i}" aria-label="Move up">↑</button><button data-act="down" data-i="${i}" aria-label="Move down">↓</button><button data-act="rm" data-i="${i}" aria-label="Remove">×</button></span>`);
+  }).join("") : `<p class="hint">Empty. Add records with +.</p>`;
+  h += `<div class="setfoot"><button class="chip${S.showList ? " on" : ""}" data-act="copylist">Crate list</button><button class="chip" data-act="delset">${S.confirmDel ? "Tap again to delete" : "Delete set"}</button></div>`;
+  if(S.showList) h += `<textarea class="crate" readonly>${esc(crateText(set))}</textarea>`;
+  return h;
+}
+function djBpms(){
+  const have = S.items.filter(i => bpmsOf(i).length).length;
+  let list = S.items.filter(inGenre);
+  if(S.needOnly) list = list.filter(i => !bpmsOf(i).length);
+  list.sort((a, b) => S.needOnly ? a.artist.localeCompare(b.artist) : (primaryBpm(a) ?? 999) - (primaryBpm(b) ?? 999));
+  let h = `<div class="setbar"><span class="hint" style="margin:0;flex:1" id="bpcount">${have} of ${S.items.length} have a BPM</span><button class="chip${S.needOnly ? " on" : ""}" data-act="need">Missing only</button></div>`;
+  h += list.length ? list.slice(0, 300).map(it => `<div class="row2${bpmsOf(it).length ? " done" : ""}"><button class="rmain" data-id="${it.id}">${miniImg(it)}<span class="rt"><b>${esc(it.title)}</b><i>${esc(it.artist)}</i></span></button><a class="glink" href="${gsearch(it)}" target="_blank" rel="noopener" aria-label="Search for this BPM">↗</a><input class="bpin" data-id="${it.id}" type="number" inputmode="decimal" step="any" min="0" placeholder="BPM" value="${primaryBpm(it) ?? ""}"></div>`).join("") : `<p class="hint">Everything has a BPM.</p>`;
+  return h;
+}
+function renderDJ(){
+  const tabs = [["next","Next"],["sets","Sets"],["bpms","BPMs"]];
+  $("#main").innerHTML = `<div class="seg">${tabs.map(([k, l]) => `<button data-djt="${k}" class="${S.djTab === k ? "on" : ""}">${l}</button>`).join("")}</div>` + (S.djTab === "sets" ? "" : djChips())
+    + (S.djTab === "next" ? djNext() : S.djTab === "sets" ? djSets() : djBpms());
+}
+function openPicker(){
+  $("#pickerPanel").innerHTML = `<div class="grab"></div><input class="tin wide" id="pk" type="search" placeholder="Search your records" autocomplete="off" style="font-size:16px;margin-bottom:10px"><div id="pklist"></div>`;
+  drawPicker(""); openSheet("#picker");
+}
+function drawPicker(q){
+  q = q.toLowerCase();
+  const l = S.items.filter(i => !q || (i.artist + " " + i.title).toLowerCase().includes(q)).sort((a, b) => (bpmsOf(b).length ? 1 : 0) - (bpmsOf(a).length ? 1 : 0) || a.artist.localeCompare(b.artist)).slice(0, 80);
+  $("#pklist").innerHTML = l.map(it => `<div class="row2" style="padding:5px 0"><button class="rmain" data-act="pick" data-pid="${it.id}">${miniImg(it)}<span class="rt"><b>${esc(it.title)}</b><i>${esc(it.artist)}</i></span><span class="bp">${bpmText(it) || "–"}</span></button></div>`).join("") || `<p class="hint" style="margin:10px 0">No matches.</p>`;
+}
+
+function extraClick(t){
+  const d = t.dataset;
+  if(d.act !== "delset") S.confirmDel = false;
+  if(d.view){ S.view = d.view; route(); scrollTo({ top: 0 }); return true; }
+  if(d.dg){ S.djGenre.has(d.dg) ? S.djGenre.delete(d.dg) : S.djGenre.add(d.dg); route(); return true; }
+  if(d.djt){ S.djTab = d.djt; route(); return true; }
+  if(d.tol){ S.tol = +d.tol; route(); return true; }
+  if(!d.act) return false;
+  const set = curSetObj();
+  switch(d.act){
+    case "pickdeck": openPicker(); break;
+    case "pick": S.deck = Number(d.pid); S.djTab = "next"; closeSheets(); route(); break;
+    case "add": addToSet(d.pid); break;
+    case "newset": newSet(); S.djTab = "sets"; route(); break;
+    case "up": if(set && +d.i > 0){ const a = set.ids; [a[+d.i - 1], a[+d.i]] = [a[+d.i], a[+d.i - 1]]; saveSets(); route(); } break;
+    case "down": if(set && +d.i < set.ids.length - 1){ const a = set.ids; [a[+d.i + 1], a[+d.i]] = [a[+d.i], a[+d.i + 1]]; saveSets(); route(); } break;
+    case "rm": if(set){ set.ids.splice(+d.i, 1); saveSets(); route(); } break;
+    case "copylist": S.showList = !S.showList; if(S.showList && set){ try{ navigator.clipboard.writeText(crateText(set)).then(() => toast("Copied crate list")).catch(() => {}); }catch(e){} } route(); break;
+    case "delset":
+      if(!S.confirmDel){ S.confirmDel = true; route(); break; }
+      S.sets = S.sets.filter(s => s.id !== S.curSet); S.curSet = S.sets[0] ? S.sets[0].id : null; S.confirmDel = false; S.showList = false; saveSets(); route(); break;
+    case "need": S.needOnly = !S.needOnly; route(); break;
+    default: return false;
+  }
+  return true;
+}
+document.addEventListener("change", e => {
+  const t = e.target;
+  if(t.id === "setSel"){ S.curSet = t.value; S.showList = false; saveSets(); route(); }
+  else if(t.classList && t.classList.contains("bpin")){
+    const it = itemById(t.dataset.id); if(!it) return;
+    const v = parseFloat(t.value), m = ensureMeta(it.id); m.tracks = m.tracks || [];
+    if(!m.tracks.length) m.tracks.push({ n: "", bpm: "", key: "" });
+    m.tracks[0].bpm = v > 0 ? v : ""; saveMeta();
+    t.closest(".row2").classList.toggle("done", v > 0);
+    const c = $("#bpcount"); if(c) c.textContent = `${S.items.filter(i => bpmsOf(i).length).length} of ${S.items.length} have a BPM`;
+  }
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if(t.id === "setName"){ const s = curSetObj(); if(s){ s.name = t.value; saveSets(); const o = $("#setSel") && $("#setSel").selectedOptions[0]; if(o) o.textContent = s.name || "Untitled"; } }
+  else if(t.id === "pk") drawPicker(t.value);
+});
+
+/* detail sheet extras */
+let taps = [];
+function djBlock(it){
+  const rows = tracksOf(it).map((t, i) => `<div class="trk"><input class="tin" data-f="n:${i}" placeholder="A1" value="${esc(t.n || "")}"><input class="tin" data-f="bpm:${i}" type="number" inputmode="decimal" step="any" placeholder="BPM" value="${esc(t.bpm ?? "")}"><input class="tin" data-f="key:${i}" placeholder="Key" value="${esc(t.key || "")}"><button data-d="rmt" data-i="${i}" aria-label="Remove track">×</button></div>`).join("");
+  return rows + `<div class="djacts"><button class="chip" data-d="addt">+ Track</button><button class="chip" id="tapBtn" data-d="tap">Tap tempo</button><button class="chip" data-d="toset">+ Add to set</button><a class="chip" href="${gsearch(it)}" target="_blank" rel="noopener">Search BPM ↗</a></div>`;
+}
+function playBlock(it){
+  const m = getMeta(it.id);
+  return `<h4>Played</h4><div class="djacts" style="margin-top:0"><span class="meta" style="margin:0 6px 0 0">${m.plays ? `${m.plays}× · last ${fmtDate(m.played)}` : "Not marked yet"}</span><button class="chip" data-d="played">Played today</button></div>`;
+}
+function detailExtras(it){
+  let h = "";
+  if(S.feat.dj) h += `<h4>DJ</h4><div id="djBlock">${djBlock(it)}</div>`;
+  if(S.feat.played) h += `<div id="playBlock">${playBlock(it)}</div>`;
+  if(S.feat.shelf) h += `<h4>Shelf / box</h4><input class="tin wide" data-f="shelf" placeholder="e.g. Box 2" value="${esc(getMeta(it.id).shelf || "")}">`;
+  return h;
+}
+function detailAct(b, it){
+  const m = ensureMeta(it.id), a = b.dataset.d;
+  m.tracks = m.tracks || [];
+  if(a === "addt"){ m.tracks.push({ n: "", bpm: "", key: "" }); saveMeta(); $("#djBlock").innerHTML = djBlock(it); S.dirty = true; }
+  else if(a === "rmt"){ m.tracks.splice(+b.dataset.i, 1); saveMeta(); $("#djBlock").innerHTML = djBlock(it); S.dirty = true; }
+  else if(a === "toset"){ addToSet(it.id); }
+  else if(a === "played"){ m.played = Date.now(); m.plays = (m.plays || 0) + 1; saveMeta(); $("#playBlock").innerHTML = playBlock(it); S.dirty = true; }
+  else if(a === "tap"){
+    const now = performance.now();
+    if(taps.length && now - taps[taps.length - 1] > 2500) taps = [];
+    taps.push(now); taps = taps.slice(-9);
+    if(taps.length < 3){ b.textContent = "Tap… " + taps.length; return; }
+    const bpm = Math.round(60000 / ((taps[taps.length - 1] - taps[0]) / (taps.length - 1)));
+    const fresh = !m.tracks.length; if(fresh) m.tracks.push({ n: "", bpm: "", key: "" });
+    m.tracks[0].bpm = bpm; saveMeta(); S.dirty = true;
+    if(fresh){ $("#djBlock").innerHTML = djBlock(it); const nb = $("#tapBtn"); if(nb) nb.textContent = "Tap · " + bpm; }
+    else { b.textContent = "Tap · " + bpm; const inp = $('#djBlock [data-f="bpm:0"]'); if(inp) inp.value = bpm; }
+  }
+}
+$("#detailPanel").addEventListener("input", e => {
+  const f = e.target.dataset && e.target.dataset.f; if(!f) return;
+  const it = itemById($("#detailPanel").dataset.id); if(!it) return;
+  const m = ensureMeta(it.id);
+  if(f === "shelf") m.shelf = e.target.value;
+  else {
+    const [k, i] = f.split(":"), t = (m.tracks || [])[+i]; if(!t) return;
+    t[k] = k === "bpm" ? (parseFloat(e.target.value) > 0 ? parseFloat(e.target.value) : "") : e.target.value;
+  }
+  saveMeta(); S.dirty = true;
+});
+
+/* stats */
+function renderStats(){
+  const cnt = arr => { const c = {}; arr.forEach(x => c[x] = (c[x] || 0) + 1); return Object.entries(c); };
+  const dec = cnt(S.items.filter(i => i.year).map(i => Math.floor(i.year / 10) * 10 + "s")).sort((a, b) => a[0].localeCompare(b[0]));
+  const gen = cnt(S.items.flatMap(i => i.genres)).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const sty = cnt(S.items.flatMap(i => i.styles)).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const mo = cnt(S.items.flatMap(i => moodsOf(i))).sort((a, b) => b[1] - a[1]);
+  const block = (t, e) => { const mx = Math.max(1, ...e.map(x => x[1])); return `<section class="stat"><h2>${t}</h2>${e.map(([k, n]) => `<div class="bar2"><span>${esc(k)}</span><em><i style="width:${(n / mx * 100).toFixed(0)}%"></i></em><b>${n}</b></div>`).join("")}</section>`; };
+  const artists = new Set(S.items.map(i => i.artist)).size, withBpm = S.items.filter(i => bpmsOf(i).length).length;
+  const played = S.items.filter(i => getMeta(i.id).played).length;
+  $("#main").innerHTML = `<div class="big"><div><b>${S.items.length}</b><span>records</span></div><div><b>${artists}</b><span>artists</span></div>${S.feat.dj ? `<div><b>${withBpm}</b><span>with BPM</span></div>` : ""}${S.feat.played ? `<div><b>${played}</b><span>played</span></div>` : ""}</div>`
+    + block("By decade", dec) + block("Genres", gen) + block("Styles", sty) + block("Moods", mo);
+}
+
+/* settings extras */
+function featHTML(){
+  return `<h4 style="margin-top:6px">Show on screen</h4>` + FEATS.map(([k, l, d]) => `<label class="check" style="align-items:flex-start"><input type="checkbox" data-feat="${k}" ${S.feat[k] ? "checked" : ""}><span>${l}<br><small style="color:var(--dim)">${d}</small></span></label>`).join("");
+}
+$("#settingsPanel").addEventListener("change", e => {
+  const k = e.target.dataset && e.target.dataset.feat; if(!k) return;
+  S.feat[k] = e.target.checked; if(!S.feat.played && S.sort === "played") S.sort = "added";
+  saveFeat(); S.dirty = true; drawTabs();
+});
+function backupJSON(){ return JSON.stringify({ moods: S.overrides, meta: S.meta, sets: S.sets, curSet: S.curSet, feat: S.feat }); }
+function restoreJSON(txt){
+  const j = JSON.parse(txt);
+  S.overrides = j.moods || {}; S.meta = j.meta || {}; S.sets = j.sets || []; S.curSet = j.curSet || null; S.feat = Object.assign(S.feat, j.feat || {});
+  store.set("crate.moods", S.overrides); saveMeta(); saveSets(); saveFeat(); S.dirty = true;
+}
+
+/* ---------- boot ---------- */
+(function boot(){
+  const params = new URLSearchParams(location.search);
+  const cache = store.get("crate.cache", null);
+  if(params.has("demo")){ S.demo = true; prep(DEMO); route(); return; }
+  if(cache && cache.raw){
+    S.rawList = cache.raw; prep(applyFormat(cache.raw)); route();
+    if(S.cfg.token && Date.now() - cache.ts > 864e5) connect(S.cfg.user, S.cfg.token, true);
+  } else if(S.cfg.token && S.cfg.user){ route(); connect(S.cfg.user, S.cfg.token); }
+  else { S.demo = true; prep(DEMO); route(); }
+})();
+</script>
+</body>
+</html>
